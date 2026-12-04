@@ -1,12 +1,7 @@
-// event emitters
-// above the fold
-// mejl kad korisnik nesto kupi, da mu se posalje mejl
-// page loaded
-// za sta su event emiteri bolji
-
 const http = require("http");
 const path = require("path");
 
+// Register event listeners before handling requests.
 require("./src/events/listeners");
 
 const handleStaticFiles = require("./src/handlers/staticHandler");
@@ -15,15 +10,19 @@ const handlePage = require("./src/handlers/pageHandler");
 const { getAllProducts, getProductBySlug } = require("./src/products");
 
 const server = http.createServer(async (req, res) => {
+  // Extract pathname without query parameters.
+  const pathname = new URL(req.url, `http://${req.headers.host || "localhost"}`)
+    .pathname;
+
   // /product/product-1 -> slug = "product-1"
-  const productMatch = req.url.match(/^\/product\/([\w-]+)$/);
+  const productMatch = pathname.match(/^\/product\/([\w-]+)$/);
 
   try {
-    if (req.url.startsWith("/public/")) {
+    if (pathname.startsWith("/public/")) {
       handleStaticFiles(req, res);
-    } else if (req.url.startsWith("/api/")) {
+    } else if (pathname.startsWith("/api/")) {
       handleApiCall(req, res);
-    } else if (req.url === "/") {
+    } else if (pathname === "/") {
       handlePage(
         "home",
         {
@@ -37,16 +36,24 @@ const server = http.createServer(async (req, res) => {
         req,
         res,
       );
-    } else if (req.url === "/news") {
+    } else if (pathname === "/news") {
       handlePage(
         "news",
-        { title: "News", news: require(path.join(__dirname, "data", "news.json")) },
+        {
+          title: "News",
+          news: require(path.join(__dirname, "data", "news.json")),
+        },
         req,
         res,
       );
-    } else if (req.url === "/products") {
-      handlePage("products", { title: "Products", products: await getAllProducts() }, req, res);
-    } else if (req.url === "/about") {
+    } else if (pathname === "/products") {
+      handlePage(
+        "products",
+        { title: "Products", products: await getAllProducts() },
+        req,
+        res,
+      );
+    } else if (pathname === "/about") {
       handlePage(
         "about",
         {
@@ -57,21 +64,31 @@ const server = http.createServer(async (req, res) => {
         req,
         res,
       );
-    } else if (req.url === "/register") {
-      handlePage("register", { title: "Register", errors: [], name: "", email: "" }, req, res);
+    } else if (pathname === "/register") {
+      handlePage(
+        "register",
+        { title: "Register", errors: [], name: "", email: "" },
+        req,
+        res,
+      );
     } else if (productMatch) {
       const product = await getProductBySlug(productMatch[1]);
 
       // url moze da izgleda dobro, a da proizvod ne postoji u bazi -> null -> 404
       if (product) {
-        handlePage("permalink", { title: product.name, product: product }, req, res);
+        handlePage(
+          "permalink",
+          { title: product.name, product: product },
+          req,
+          res,
+        );
       } else {
         res.statusCode = 404;
-        handlePage("404", { title: "Not found", url: req.url }, req, res);
+        handlePage("404", { title: "Not found", url: pathname }, req, res);
       }
     } else {
       res.statusCode = 404;
-      handlePage("404", { title: "Not found", url: req.url }, req, res);
+      handlePage("404", { title: "Not found", url: pathname }, req, res);
     }
   } catch (err) {
     console.log(err);

@@ -1,14 +1,4 @@
-const pool = require("./db");
-
-// Prepared statement - ? su placeholderi,
-// vrednosti se salju odvojeno od SQL-a -> nema SQL injection
-async function findUserByEmail(email) {
-  const sql = "SELECT id, name, email FROM users WHERE email = ?";
-
-  const [rows] = await pool.execute(sql, [email]);
-
-  return rows.length > 0 ? rows[0] : null;
-}
+const pool = require("../db");
 
 // password se ne vraca
 async function findAllUsers() {
@@ -28,4 +18,13 @@ async function insertUser(name, email, password) {
   return result.insertId;
 }
 
-module.exports = { findUserByEmail, findAllUsers, insertUser };
+// Prepared statement - ? su placeholderi,
+// vrednosti se salju odvojeno od SQL-a -> nema SQL injection
+async function getUserByEmail(email) {
+  const sql = "SELECT id, name, email FROM users WHERE email = ? LIMIT 1";
+  const [rows] = await pool.query(sql, [email]);
+
+  return rows[0] || null;
+}
+
+module.exports = { findAllUsers, insertUser, getUserByEmail };

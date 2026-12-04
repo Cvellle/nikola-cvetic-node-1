@@ -1,4 +1,4 @@
-const pool = require("./db");
+const pool = require("../db");
 
 // MySQL vraca DECIMAL kao string, a BOOLEAN kao 0/1,
 // pa ih pretvaramo u number i boolean da bi view radio (toFixed, if)
@@ -11,7 +11,8 @@ function toProduct(row) {
 }
 
 async function getAllProducts() {
-  const sql = "SELECT id, slug, name, available, amount, price FROM products ORDER BY id";
+  const sql =
+    "SELECT id, slug, name, available, amount, price FROM products ORDER BY id";
 
   const [rows] = await pool.execute(sql);
 
@@ -19,7 +20,8 @@ async function getAllProducts() {
 }
 
 async function getProductBySlug(slug) {
-  const sql = "SELECT id, slug, name, available, amount, price FROM products WHERE slug = ?";
+  const sql =
+    "SELECT id, slug, name, available, amount, price FROM products WHERE slug = ?";
 
   const [rows] = await pool.execute(sql, [slug]);
 
